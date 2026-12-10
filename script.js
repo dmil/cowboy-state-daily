@@ -65,6 +65,8 @@ document.addEventListener("DOMContentLoaded", function() {
     /* Tooltip functions */
 
     function makeTooltip(d) {
+      // only ever allow one tooltip on the page
+      d3.selectAll(".tooltip").remove();
       tooltip = d3.select("body")
         .append("div")
         .attr("class", "tooltip")
@@ -80,7 +82,20 @@ document.addEventListener("DOMContentLoaded", function() {
         .text("Published on " + d.publish_date.toDateString());
     }
 
+    // reset every highlighted dot and remove any tooltips
+    function clearHighlights() {
+      svg.selectAll(".dot.highlighted-dot")
+        .attr("r", heightRaw/100)
+        .classed("highlighted-dot", false);
+      d3.selectAll(".tooltip").remove();
+    }
+
+    // raise() can swallow mouseout events, so also clean up when leaving the chart
+    d3.select("#chart svg").on("mouseleave", clearHighlights);
+
     function handleMouseOver(d) {
+      // only ever highlight one dot at a time
+      clearHighlights();
       d.selected = true;
 
       // make the dot bigger and highlight it
@@ -98,11 +113,11 @@ document.addEventListener("DOMContentLoaded", function() {
 
       // make the dot smaller and remove highlight
       d3.select(this)
-        .attr("r", 5)
+        .attr("r", heightRaw/100)
         .classed("highlighted-dot", false)
 
-      // remove tooltip
-      d3.select(".tooltip").remove();
+      // remove tooltip(s)
+      d3.selectAll(".tooltip").remove();
     }
 
     function clearScatterPlot() {
